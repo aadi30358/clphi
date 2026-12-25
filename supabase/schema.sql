@@ -11,6 +11,8 @@ create table if not exists public.users (
   password_hash text not null,
   auth_provider text not null default 'email',
   email_verified boolean not null default false,
+  verification_token text,
+  reset_token text,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

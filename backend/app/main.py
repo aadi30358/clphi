@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from app.config import get_settings
 from app.database import Base, SessionLocal, engine
@@ -17,6 +18,10 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE public.users ADD COLUMN IF NOT EXISTS verification_token VARCHAR(128);"))
+            conn.execute(text("ALTER TABLE public.users ADD COLUMN IF NOT EXISTS reset_token VARCHAR(128);"))
     db = SessionLocal()
     try:
         seed_defaults(db)
