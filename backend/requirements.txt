@@ -7,6 +7,7 @@ python-multipart>=0.0.12
 python-jose[cryptography]>=3.3.0
 httpx>=0.27.0
 python-dotenv>=1.0.1
+psycopg2-binary>=2.9.9
 # Optional video/AI processing dependencies (install in production worker):
 # faster-whisper>=1.0.3
 # google-generativeai>=0.8.3
@@ -15,5 +16,4 @@ python-dotenv>=1.0.1
 # moviepy>=1.0.3
 # razorpay>=1.4.2
 # stripe>=11.0.0
-# psycopg2-binary>=2.9.9
 # supabase>=2.9.0
