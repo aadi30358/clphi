@@ -135,8 +135,8 @@ export function BillingPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    apiFetch('/api/billing/overview').then(setBilling).catch(() => {});
-    apiFetch<{ plans: any[] }>('/api/pricing').then((d) => setPlans(d.plans)).catch(() => {});
+    apiFetch('/api/billing/overview').then((d) => { if (d && typeof d === 'object') setBilling(d); }).catch(() => {});
+    apiFetch<{ plans: any[] }>('/api/pricing').then((d) => { if (d && Array.isArray(d.plans)) setPlans(d.plans); }).catch(() => {});
   }, []);
 
   const handleCheckout = async (planSlug: string, provider: 'razorpay' | 'stripe') => {

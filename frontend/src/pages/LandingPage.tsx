@@ -86,7 +86,9 @@ export default function LandingPage() {
 
   useEffect(() => {
     apiFetch<{ plans: any[] }>('/api/pricing')
-      .then((d) => setPlans(d.plans))
+      .then((d) => {
+        if (d && Array.isArray(d.plans)) setPlans(d.plans);
+      })
       .catch(() => {});
   }, []);
 
@@ -464,7 +466,7 @@ export default function LandingPage() {
           </div>
         </div>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {plans.map((plan) => {
+          {(Array.isArray(plans) ? plans : []).map((plan) => {
             const usd = billing === 'annual' ? plan.annual_price_usd : plan.monthly_price_usd;
             const inr = billing === 'annual' ? plan.annual_price_inr : plan.monthly_price_inr;
             return (
