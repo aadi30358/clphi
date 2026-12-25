@@ -16,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -33,7 +34,7 @@ def _utcnow() -> datetime:
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     auth_provider: Mapped[str] = mapped_column(String(32), default="email")
@@ -52,8 +53,8 @@ class User(Base):
 class Profile(Base):
     __tablename__ = "profiles"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
     full_name: Mapped[str] = mapped_column(String(160), default="")
     avatar_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     company: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
@@ -69,8 +70,8 @@ class Profile(Base):
 class AdminUser(Base):
     __tablename__ = "admin_users"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
     role: Mapped[str] = mapped_column(String(32), default="super_admin")
     permissions: Mapped[list] = mapped_column(JSON, default=lambda: ["all"])
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
@@ -81,15 +82,15 @@ class AdminUser(Base):
 class Project(Base):
     __tablename__ = "projects"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(48), default="draft", index=True)
     language: Mapped[str] = mapped_column(String(16), default="en")
     aspect_ratio: Mapped[str] = mapped_column(String(16), default="9:16")
     thumbnail_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
-    brand_kit_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("brand_kits.id", ondelete="SET NULL"), nullable=True)
+    brand_kit_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("brand_kits.id", ondelete="SET NULL"), nullable=True)
     settings_json: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
@@ -102,9 +103,9 @@ class Project(Base):
 class SourceVideo(Base):
     __tablename__ = "source_videos"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     source_type: Mapped[str] = mapped_column(String(32), default="upload")  # upload | url
     platform: Mapped[str] = mapped_column(String(32), default="upload")  # youtube, twitch, kick, instagram, etc.
     source_url: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
@@ -127,10 +128,10 @@ class SourceVideo(Base):
 class ProcessingJob(Base):
     __tablename__ = "processing_jobs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    source_video_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("source_videos.id", ondelete="SET NULL"), nullable=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    source_video_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("source_videos.id", ondelete="SET NULL"), nullable=True)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     job_type: Mapped[str] = mapped_column(String(48), default="clip_pipeline")
     status: Mapped[str] = mapped_column(String(48), default="Uploaded", index=True)
     # States: Uploaded, Validating, Extracting Audio, Transcribing, Analyzing, Detecting Highlights, Generating Clips, Rendering, Completed, Failed
@@ -149,10 +150,10 @@ class ProcessingJob(Base):
 class Transcript(Base):
     __tablename__ = "transcripts"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    source_video_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("source_videos.id", ondelete="SET NULL"), nullable=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    source_video_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("source_videos.id", ondelete="SET NULL"), nullable=True)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     language: Mapped[str] = mapped_column(String(16), default="en")
     provider: Mapped[str] = mapped_column(String(48), default="faster-whisper")
     full_text: Mapped[str] = mapped_column(Text, default="")
@@ -169,8 +170,8 @@ class Transcript(Base):
 class TranscriptSegment(Base):
     __tablename__ = "transcript_segments"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    transcript_id: Mapped[str] = mapped_column(String(36), ForeignKey("transcripts.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    transcript_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("transcripts.id", ondelete="CASCADE"), index=True)
     segment_index: Mapped[int] = mapped_column(Integer, default=0)
     speaker: Mapped[str] = mapped_column(String(64), default="Speaker 1")
     start_time: Mapped[float] = mapped_column(Float, nullable=False)
@@ -185,10 +186,10 @@ class TranscriptSegment(Base):
 class DetectedMoment(Base):
     __tablename__ = "detected_moments"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    source_video_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("source_videos.id", ondelete="SET NULL"), nullable=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    source_video_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("source_videos.id", ondelete="SET NULL"), nullable=True)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     hook: Mapped[str] = mapped_column(Text, default="")
     description: Mapped[str] = mapped_column(Text, default="")
@@ -206,8 +207,8 @@ class DetectedMoment(Base):
 class CaptionStyle(Base):
     __tablename__ = "caption_styles"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(80), nullable=False)
     slug: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     is_system: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -218,10 +219,10 @@ class CaptionStyle(Base):
 class GeneratedClip(Base):
     __tablename__ = "generated_clips"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    project_id: Mapped[str] = mapped_column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    moment_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("detected_moments.id", ondelete="SET NULL"), nullable=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    moment_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("detected_moments.id", ondelete="SET NULL"), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
     hook: Mapped[str] = mapped_column(Text, default="")
@@ -231,7 +232,7 @@ class GeneratedClip(Base):
     highlight_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     transcript_text: Mapped[str] = mapped_column(Text, default="")
     aspect_ratio: Mapped[str] = mapped_column(String(16), default="9:16")
-    caption_style_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("caption_styles.id", ondelete="SET NULL"), nullable=True)
+    caption_style_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("caption_styles.id", ondelete="SET NULL"), nullable=True)
     video_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     thumbnail_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     status: Mapped[str] = mapped_column(String(32), default="draft")  # draft | rendering | ready | failed
@@ -246,9 +247,9 @@ class GeneratedClip(Base):
 class ClipEdit(Base):
     __tablename__ = "clip_edits"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    clip_id: Mapped[str] = mapped_column(String(36), ForeignKey("generated_clips.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    clip_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("generated_clips.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     edit_state_json: Mapped[dict] = mapped_column(JSON, default=dict)
     export_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     version: Mapped[int] = mapped_column(Integer, default=1)
@@ -260,8 +261,8 @@ class ClipEdit(Base):
 class BrandKit(Base):
     __tablename__ = "brand_kits"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     logo_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     primary_color: Mapped[str] = mapped_column(String(16), default="#6D5EF8")
@@ -279,8 +280,8 @@ class BrandKit(Base):
 class MusicTrack(Base):
     __tablename__ = "music_tracks"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     artist: Mapped[str] = mapped_column(String(120), default="CutPulse Library")
     category: Mapped[str] = mapped_column(String(64), default="upbeat", index=True)
@@ -296,8 +297,8 @@ class MusicTrack(Base):
 class SocialAccount(Base):
     __tablename__ = "social_accounts"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     platform: Mapped[str] = mapped_column(String(32), nullable=False, index=True)  # youtube, tiktok, instagram, facebook, threads, x
     account_name: Mapped[str] = mapped_column(String(160), nullable=False)
     handle: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
@@ -313,10 +314,10 @@ class SocialAccount(Base):
 class ScheduledPost(Base):
     __tablename__ = "scheduled_posts"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    clip_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("generated_clips.id", ondelete="SET NULL"), nullable=True)
-    social_account_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("social_accounts.id", ondelete="SET NULL"), nullable=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    clip_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("generated_clips.id", ondelete="SET NULL"), nullable=True)
+    social_account_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("social_accounts.id", ondelete="SET NULL"), nullable=True)
     platform: Mapped[str] = mapped_column(String(32), nullable=False)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
@@ -331,7 +332,7 @@ class ScheduledPost(Base):
 class PricingPlan(Base):
     __tablename__ = "pricing_plans"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
     slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
@@ -349,9 +350,9 @@ class PricingPlan(Base):
 class Subscription(Base):
     __tablename__ = "subscriptions"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    plan_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("pricing_plans.id", ondelete="SET NULL"), nullable=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    plan_id: Mapped[Optional[str]] = mapped_column(Uuid(as_uuid=False), ForeignKey("pricing_plans.id", ondelete="SET NULL"), nullable=True)
     plan_slug: Mapped[str] = mapped_column(String(64), default="free")
     billing_cycle: Mapped[str] = mapped_column(String(16), default="monthly")  # monthly | annual
     provider: Mapped[str] = mapped_column(String(32), default="internal")  # razorpay | stripe | internal
@@ -365,8 +366,8 @@ class Subscription(Base):
 class CreditWallet(Base):
     __tablename__ = "credit_wallets"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
     balance: Mapped[int] = mapped_column(Integer, default=60)
     lifetime_earned: Mapped[int] = mapped_column(Integer, default=60)
     lifetime_spent: Mapped[int] = mapped_column(Integer, default=0)
@@ -378,8 +379,8 @@ class CreditWallet(Base):
 class CreditTransaction(Base):
     __tablename__ = "credit_transactions"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     amount: Mapped[int] = mapped_column(Integer, nullable=False)  # positive earn, negative spend
     balance_after: Mapped[int] = mapped_column(Integer, nullable=False)
     tx_type: Mapped[str] = mapped_column(String(48), nullable=False)  # signup_bonus, processing, render, purchase, refund, admin_adjust
@@ -391,8 +392,8 @@ class CreditTransaction(Base):
 class PaymentTransaction(Base):
     __tablename__ = "payment_transactions"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     provider: Mapped[str] = mapped_column(String(32), nullable=False)  # razorpay | stripe
     provider_order_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
     provider_payment_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
@@ -409,8 +410,8 @@ class PaymentTransaction(Base):
 class Notification(Base):
     __tablename__ = "notifications"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     message: Mapped[str] = mapped_column(Text, default="")
     level: Mapped[str] = mapped_column(String(24), default="info")  # info | success | warning | error
@@ -422,7 +423,7 @@ class Notification(Base):
 class FeatureFlag(Base):
     __tablename__ = "feature_flags"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
     key: Mapped[str] = mapped_column(String(80), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
@@ -433,8 +434,8 @@ class FeatureFlag(Base):
 class SupportTicket(Base):
     __tablename__ = "support_tickets"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     subject: Mapped[str] = mapped_column(String(200), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="open")  # open | in_progress | resolved
