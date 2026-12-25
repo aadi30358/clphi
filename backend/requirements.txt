@@ -1,0 +1,19 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sqlalchemy>=2.0.35
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+python-multipart>=0.0.12
+python-jose[cryptography]>=3.3.0
+httpx>=0.27.0
+python-dotenv>=1.0.1
+# Optional video/AI processing dependencies (install in production worker):
+# faster-whisper>=1.0.3
+# google-generativeai>=0.8.3
+# opencv-python-headless>=4.10.0
+# scenedetect>=0.6.4
+# moviepy>=1.0.3
+# razorpay>=1.4.2
+# stripe>=11.0.0
+# psycopg2-binary>=2.9.9
+# supabase>=2.9.0
